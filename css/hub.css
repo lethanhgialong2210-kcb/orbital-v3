@@ -1,0 +1,74 @@
+/* Solar Hub — primary conversation navigation */
+#app { grid-template-columns:72px minmax(0,1fr); }
+#panel { display:none; }
+#panel.hub-open {
+  display:flex; position:fixed; z-index:45; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(430px,calc(100vw - 28px)); height:min(680px,calc(100dvh - 36px));
+  padding:18px; background:rgba(13,15,31,.96); border-color:rgba(151,119,255,.32);
+  box-shadow:0 30px 100px rgba(0,0,0,.65),0 0 50px rgba(135,91,255,.16);
+}
+#panel.hub-open .ph { flex:none; }
+#hubCloseAll { font-size:24px; }
+.solar-hub {
+  position:fixed; inset:0; z-index:12; pointer-events:none; overflow:visible;
+  transition:inset .65s cubic-bezier(.2,.75,.2,1),width .65s,height .65s,background .35s;
+}
+.solar-hub.expanded { inset:0; width:100vw; height:100dvh; }
+.solar-hub.compact {
+  inset:18px 22px auto auto; width:94px; height:94px; z-index:30;
+  border-radius:50%; pointer-events:auto; cursor:pointer;
+}
+.solar-hub.compact:hover,.solar-hub.compact:focus-within { width:300px; height:300px; inset:14px 18px auto auto; }
+.hub-stage { position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; transition:transform .6s cubic-bezier(.2,.75,.2,1); }
+.solar-hub.compact .hub-stage { left:50%; top:50%; }
+.hub-orbit { position:absolute; left:50%; top:50%; border:1px solid rgba(139,111,255,.22); border-radius:50%; transform:translate(-50%,-50%); pointer-events:auto; box-shadow:0 0 30px rgba(135,91,255,.035); transition:width .65s,height .65s,opacity .4s; }
+.orbit-a { width:min(390px,64vw); height:min(390px,64vw); }
+.orbit-b { width:min(590px,82vw); height:min(590px,82vw); border-color:rgba(67,185,255,.17); }
+.orbit-c { width:min(790px,96vw); height:min(790px,96vw); border-style:dashed; opacity:.6; }
+.solar-hub.compact .hub-orbit { width:78px; height:78px; opacity:.75; }
+.solar-hub.compact .orbit-b { width:92px; height:92px; }
+.solar-hub.compact .orbit-c { width:108px; height:108px; }
+.solar-hub.compact:hover .orbit-a,.solar-hub.compact:focus-within .orbit-a { width:170px; height:170px; }
+.solar-hub.compact:hover .orbit-b,.solar-hub.compact:focus-within .orbit-b { width:240px; height:240px; }
+.solar-hub.compact:hover .orbit-c,.solar-hub.compact:focus-within .orbit-c { width:292px; height:292px; }
+.hub-sun,.hub-planet,.hub-more { position:absolute; left:0; top:0; transform:translate(-50%,-50%); border-radius:50%; display:grid; place-items:center; pointer-events:auto; }
+.hub-sun { width:116px; height:116px; z-index:20; background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.18),transparent 40%),linear-gradient(145deg,#1c1740,#11162c); border:1px solid rgba(167,135,255,.8); box-shadow:0 0 0 9px rgba(135,91,255,.12),0 0 0 19px rgba(67,185,255,.055),0 0 55px rgba(135,91,255,.45); transition:width .6s,height .6s,box-shadow .3s; }
+.hub-sun-avatar { width:62px!important;height:62px!important;margin:0!important;font-size:24px; }
+.hub-sun-label { position:absolute; bottom:10px; font-size:9px; letter-spacing:.22em; color:#c8b8ff; }
+.hub-planet,.hub-more { width:66px;height:66px; background:rgba(20,23,45,.96); border:1px solid rgba(140,119,255,.42); box-shadow:0 8px 24px rgba(0,0,0,.32),0 0 18px rgba(135,91,255,.12); transition:left .45s cubic-bezier(.2,.75,.2,1),top .45s cubic-bezier(.2,.75,.2,1),transform .22s,box-shadow .22s,width .35s,height .35s; }
+.hub-planet { left:var(--x);top:var(--y); }
+.hub-planet-avatar { width:43px!important;height:43px!important;margin:0!important; }
+.hub-planet-label { position:absolute; top:calc(100% + 10px); max-width:130px; overflow:hidden;text-overflow:ellipsis;white-space:nowrap; opacity:0; font-size:12px; padding:5px 9px; border-radius:20px; background:rgba(12,14,29,.92); border:1px solid var(--line); pointer-events:none; transition:opacity .2s; }
+.hub-planet:hover,.hub-planet:focus-visible { transform:translate(-50%,-50%) scale(1.22); border-color:var(--c); box-shadow:0 0 0 7px rgba(135,91,255,.12),0 0 30px rgba(67,185,255,.4); outline:0; }
+.hub-planet:hover .hub-planet-label,.hub-planet:focus-visible .hub-planet-label { opacity:1; }
+.hub-planet.is-current { border-color:#a78bfa; box-shadow:0 0 0 5px rgba(135,91,255,.17),0 0 26px rgba(135,91,255,.45); }
+.hub-planet.is-online::after { content:"";position:absolute;width:10px;height:10px;right:2px;top:4px;border-radius:50%;background:#34d399;border:2px solid #15172b;box-shadow:0 0 10px #34d399; }
+.hub-more { left:var(--x);top:var(--y); color:#d8ccff; font-weight:700; font-size:16px; background:linear-gradient(145deg,#33265f,#172b4b); }
+.hub-empty-hint { position:absolute; top:100px; left:0; width:260px; transform:translateX(-50%); color:var(--t2); text-align:center; font-size:13px; pointer-events:none; }
+.hub-controls { position:absolute; left:50%; top:calc(50% + 245px); transform:translateX(-50%); display:flex; align-items:center; gap:10px; pointer-events:auto; transition:opacity .3s; }
+.hub-action { padding:10px 17px; border-radius:30px; border:1px solid rgba(155,130,255,.35); background:rgba(20,22,43,.82); color:#dcd4ff; font-size:12px; backdrop-filter:blur(14px); }
+.hub-action:hover { background:rgba(135,91,255,.2); border-color:var(--p); }
+.hub-expand { display:none; width:36px;height:36px;border-radius:50%; background:linear-gradient(135deg,var(--p),#3d8fe8); box-shadow:0 0 20px rgba(135,91,255,.45); }
+.solar-hub.compact .hub-sun { width:72px;height:72px; }
+.solar-hub.compact .hub-sun-avatar { width:42px!important;height:42px!important;font-size:17px; }
+.solar-hub.compact .hub-sun-label { display:none; }
+.solar-hub.compact .hub-planet,.solar-hub.compact .hub-more { width:42px;height:42px; opacity:0; pointer-events:none; }
+.solar-hub.compact .hub-planet-avatar { width:28px!important;height:28px!important; }
+.solar-hub.compact:hover .hub-planet,.solar-hub.compact:hover .hub-more,.solar-hub.compact:focus-within .hub-planet,.solar-hub.compact:focus-within .hub-more { opacity:1;pointer-events:auto; }
+.solar-hub.compact .hub-controls { display:none; }
+.solar-hub.compact:hover .hub-sun,.solar-hub.compact:focus-within .hub-sun { width:64px;height:64px; }
+.solar-hub.compact:hover .hub-planet-label,.solar-hub.compact:focus-within .hub-planet-label { display:none; }
+.solar-hub.compact .hub-empty-hint { display:none; }
+@media(max-width:720px) {
+ .solar-hub.expanded .orbit-a { width:250px;height:250px; }
+ .solar-hub.expanded .orbit-b { width:350px;height:350px; }
+ .solar-hub.expanded .orbit-c { width:450px;height:450px; }
+ .solar-hub.expanded .hub-planet,.solar-hub.expanded .hub-more { width:56px;height:56px; }
+ .solar-hub.expanded .hub-sun { width:94px;height:94px; }
+ .solar-hub.expanded .hub-sun-avatar { width:52px!important;height:52px!important; }
+ .hub-controls { top:calc(50% + 205px); }
+ .solar-hub.compact { inset:10px 12px auto auto;width:70px;height:70px; }
+ .solar-hub.compact:hover,.solar-hub.compact:focus-within { inset:10px 10px auto auto;width:260px;height:260px; }
+ .solar-hub.compact:hover .hub-orbit,.solar-hub.compact:focus-within .hub-orbit { width:220px;height:220px; }
+}
+@media(prefers-reduced-motion:reduce) { .solar-hub,.solar-hub * { transition-duration:.01ms!important; } }
